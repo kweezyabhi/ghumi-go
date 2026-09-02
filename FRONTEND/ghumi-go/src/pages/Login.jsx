@@ -1,143 +1,255 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
+  ArrowLeft,
   Bike,
-  User,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
   ShieldCheck,
+  UserRound,
 } from "lucide-react";
-import Navbar from "../components/Navbar";
-import KYCModal from "../components/KYCModal";
+
+import { useState } from "react";
+
 import { useAuth } from "../context/AuthContext";
+import { ROLES } from "../types";
 
-export default function Login() {
-  const navigate = useNavigate();
-  const { login } = useAuth();
+export default function Login({
+  onNavigate,
+  onLoginSuccess,
+}) {
+  const { users, loginAs } = useAuth();
 
-  const [showKYC, setShowKYC] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
-  const demoLogin = (role) => {
-    const users = {
-      renter: {
-        id: "demo-renter",
-        full_name: "Demo Renter",
-        phone: "9999999999",
-        role: "renter",
-        is_verified: true,
-      },
+  const [error, setError] = useState("");
 
-      host: {
-        id: "demo-host",
-        full_name: "Demo Host",
-        phone: "8888888888",
-        role: "host",
-        is_verified: true,
-      },
+  const handleSubmit = (event) => {
+    event.preventDefault();
 
-      admin: {
-        id: "admin-1",
-        full_name: "GHUMI Admin",
-        phone: "7777777777",
-        role: "admin",
-        is_verified: true,
-      },
-    };
+    setError("");
 
-    login(users[role]);
+    if (!email.trim() || !password.trim()) {
+      setError("Please enter your email and password.");
+      return;
+    }
 
-    if (role === "renter") navigate("/dashboard");
-    if (role === "host") navigate("/host");
-    if (role === "admin") navigate("/admin");
+    const normalizedEmail = email.trim().toLowerCase();
+
+    let matchedUser = users.find(
+      (user) =>
+        user.email?.toLowerCase() === normalizedEmail
+    );
+
+    if (!matchedUser) {
+      if (normalizedEmail.includes("admin")) {
+        matchedUser = users.find(
+          (user) => user.role === ROLES.ADMIN
+        );
+      } else if (normalizedEmail.includes("host")) {
+        matchedUser = users.find(
+          (user) => user.role === ROLES.HOST
+        );
+      } else {
+        matchedUser = users.find(
+          (user) => user.role === ROLES.RENTER
+        );
+      }
+    }
+
+    if (!matchedUser) {
+      setError("Account not found.");
+      return;
+    }
+
+    loginAs(matchedUser.role);
+
+    onLoginSuccess(matchedUser.role);
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
-      <Navbar />
+    <main className="min-h-screen bg-slate-950 px-4 py-8">
 
-      <div className="flex min-h-[calc(100vh-73px)] items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md">
-          <div className="mb-8 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-400 text-slate-950">
-              <Bike size={30} />
+      <div className="mx-auto flex min-h-screen max-w-6xl items-center justify-center">
+
+        <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-slate-900 shadow-2xl lg:grid-cols-2">
+
+          {/* LEFT */}
+          <div
+            className="relative hidden min-h-[650px] bg-cover bg-center lg:block"
+            style={{
+              backgroundImage:
+                "linear-gradient(90deg, rgba(2,6,23,0.72), rgba(2,6,23,0.45)), url('/background.png')",
+            }}
+          >
+
+            <div className="absolute inset-0 flex flex-col justify-end p-10">
+
+              <div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-violet-600 text-white">
+                <Bike size={23} />
+              </div>
+
+              <h2 className="text-4xl font-black leading-tight text-white">
+                Your campus.
+                <span className="block text-violet-400">
+                  Your ride.
+                </span>
+              </h2>
+
+              <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">
+                Rent verified bikes directly from students
+                around your campus.
+              </p>
             </div>
-
-            <h1 className="mt-5 text-3xl font-black">
-              Welcome to GHUMI
-            </h1>
-
-            <p className="mt-2 text-sm text-slate-500">
-              Choose how you want to continue
-            </p>
           </div>
 
-          <div className="space-y-3">
+          {/* RIGHT */}
+          <div className="p-7 sm:p-10">
+
             <button
-              onClick={() => setShowKYC(true)}
-              className="flex w-full items-center gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-5 text-left transition hover:border-cyan-400/50"
+              type="button"
+              onClick={() => onNavigate("home")}
+              className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-slate-400 transition hover:text-white"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-400">
-                <User />
+              <ArrowLeft size={17} />
+              Back to home
+            </button>
+
+            <div className="mb-8">
+
+              <div className="mb-5 flex items-center gap-3">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-violet-600 text-white">
+                  <Bike size={21} />
+                </span>
+
+                <div>
+                  <p className="font-black text-white">
+                    Ghumi
+                  </p>
+
+                  <p className="text-[8px] font-bold uppercase tracking-[0.2em] text-violet-400">
+                    Campus Rides
+                  </p>
+                </div>
+              </div>
+
+              <h1 className="text-3xl font-black text-white">
+                Welcome Back!
+              </h1>
+
+              <p className="mt-2 text-sm text-slate-400">
+                Login to your Ghumi account.
+              </p>
+
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-5"
+            >
+
+              <div>
+                <label className="mb-2 block text-sm font-bold text-slate-200">
+                  College Email
+                </label>
+
+                <div className="relative">
+                  <Mail
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+                  />
+
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(event) =>
+                      setEmail(event.target.value)
+                    }
+                    placeholder="yourname@college.edu"
+                    className="w-full rounded-xl border border-white/10 bg-slate-950 px-11 py-3.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-500"
+                  />
+                </div>
               </div>
 
               <div>
-                <p className="font-bold">
-                  Continue as Renter
-                </p>
+                <label className="mb-2 block text-sm font-bold text-slate-200">
+                  Password
+                </label>
 
-                <p className="mt-1 text-xs text-slate-500">
-                  Find and rent campus bikes
-                </p>
+                <div className="relative">
+
+                  <LockKeyhole
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+                  />
+
+                  <input
+                    type={
+                      showPassword
+                        ? "text"
+                        : "password"
+                    }
+                    value={password}
+                    onChange={(event) =>
+                      setPassword(event.target.value)
+                    }
+                    placeholder="Enter your password"
+                    className="w-full rounded-xl border border-white/10 bg-slate-950 px-11 py-3.5 pr-12 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-500"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowPassword((value) => !value)
+                    }
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white"
+                  >
+                    {showPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
+                  </button>
+
+                </div>
               </div>
-            </button>
 
-            <button
-              onClick={() => demoLogin("host")}
-              className="flex w-full items-center gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-5 text-left transition hover:border-cyan-400/50"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-400">
-                <Bike />
-              </div>
+              {error && (
+                <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-xs font-semibold text-red-300">
+                  {error}
+                </div>
+              )}
 
-              <div>
-                <p className="font-bold">
-                  Continue as Host
-                </p>
+              <button
+                type="submit"
+                className="w-full rounded-xl bg-violet-600 py-3.5 text-sm font-black text-white shadow-lg shadow-violet-600/20 transition hover:bg-violet-500"
+              >
+                Login
+              </button>
 
-                <p className="mt-1 text-xs text-slate-500">
-                  List your bike and earn
-                </p>
-              </div>
-            </button>
+            </form>
 
-            <button
-              onClick={() => demoLogin("admin")}
-              className="flex w-full items-center gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-5 text-left transition hover:border-purple-400/50"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-400/10 text-purple-400">
-                <ShieldCheck />
-              </div>
+            <div className="mt-7 flex items-center justify-center gap-2 text-xs text-slate-500">
+              <ShieldCheck size={15} />
+              Secure student-first platform
+            </div>
 
-              <div>
-                <p className="font-bold">
-                  Admin Demo
-                </p>
+            <p className="mt-6 text-center text-sm text-slate-400">
+              Don't have an account?{" "}
+              <button
+                type="button"
+                onClick={() => onNavigate("register")}
+                className="font-black text-violet-400 hover:text-violet-300"
+              >
+                Register
+              </button>
+            </p>
 
-                <p className="mt-1 text-xs text-slate-500">
-                  Preview the verification dashboard
-                </p>
-              </div>
-            </button>
           </div>
         </div>
       </div>
-
-      {showKYC && (
-        <KYCModal
-          onClose={() => {
-            setShowKYC(false);
-            navigate("/dashboard");
-          }}
-        />
-      )}
-    </div>
+    </main>
   );
 }

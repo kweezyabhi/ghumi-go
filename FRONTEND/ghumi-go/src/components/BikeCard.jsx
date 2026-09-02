@@ -1,159 +1,88 @@
-import { Link, useNavigate } from "react-router-dom";
-import {
-  Bike,
-  Menu,
-  X,
-  User,
-  LogOut,
-  PlusCircle,
-} from "lucide-react";
-import { useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import { Link } from "react-router-dom";
+import { Star, MapPin, ArrowRight } from "lucide-react";
 
-export default function Navbar() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-
-  const [mobileMenu, setMobileMenu] = useState(false);
-
-  const handleLogout = () => {
-    logout();
-    navigate("/");
-  };
-
+function BikeCard({ bike }) {
   return (
-    <nav className="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/90 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
-        <Link
-          to="/"
-          className="flex items-center gap-2"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400 text-slate-950">
-            <Bike size={23} />
-          </div>
+    <div className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
 
-          <div>
-            <h1 className="text-lg font-black tracking-tight text-white">
-              GHUMI
-            </h1>
+      <div className="relative">
 
-            <p className="hidden text-[10px] font-medium text-slate-400 sm:block">
-              Campus Mobility
-            </p>
-          </div>
-        </Link>
+        <img
+          src={bike.image}
+          alt={bike.make_model}
+          className="h-52 w-full object-cover"
+        />
 
-        <div className="hidden items-center gap-3 md:flex">
-          <Link
-            to="/dashboard"
-            className="rounded-xl px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
-          >
-            Explore Bikes
-          </Link>
-
-          {user?.role === "host" && (
-            <Link
-              to="/host"
-              className="rounded-xl px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
-            >
-              Host Dashboard
-            </Link>
-          )}
-
-          {user?.role === "admin" && (
-            <Link
-              to="/admin"
-              className="rounded-xl px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
-            >
-              Admin
-            </Link>
-          )}
-
-          {user ? (
-            <>
-              <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2">
-                <User size={16} className="text-cyan-400" />
-                <span className="max-w-32 truncate text-sm text-white">
-                  {user.full_name}
-                </span>
-              </div>
-
-              <button
-                onClick={handleLogout}
-                className="rounded-xl p-2 text-slate-400 transition hover:bg-red-500/10 hover:text-red-400"
-              >
-                <LogOut size={18} />
-              </button>
-            </>
-          ) : (
-            <Link
-              to="/login"
-              className="rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-cyan-300"
-            >
-              Login
-            </Link>
-          )}
+        <div className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-green-600 shadow">
+          <span className="h-2 w-2 rounded-full bg-green-500" />
+          Available
         </div>
 
-        <button
-          onClick={() => setMobileMenu(!mobileMenu)}
-          className="rounded-xl p-2 text-slate-300 md:hidden"
-        >
-          {mobileMenu ? <X /> : <Menu />}
-        </button>
       </div>
 
-      {mobileMenu && (
-        <div className="border-t border-slate-800 bg-slate-950 px-4 py-4 md:hidden">
-          <div className="flex flex-col gap-2">
-            <Link
-              onClick={() => setMobileMenu(false)}
-              to="/dashboard"
-              className="rounded-xl px-4 py-3 text-slate-300 hover:bg-slate-900"
-            >
-              Explore Bikes
-            </Link>
+      <div className="p-5">
 
-            {user?.role === "host" && (
-              <Link
-                onClick={() => setMobileMenu(false)}
-                to="/host"
-                className="rounded-xl px-4 py-3 text-slate-300 hover:bg-slate-900"
-              >
-                Host Dashboard
-              </Link>
-            )}
+        <div className="flex items-start justify-between gap-2">
 
-            {user?.role === "admin" && (
-              <Link
-                onClick={() => setMobileMenu(false)}
-                to="/admin"
-                className="rounded-xl px-4 py-3 text-slate-300 hover:bg-slate-900"
-              >
-                Admin Dashboard
-              </Link>
-            )}
+          <div>
+            <h3 className="font-bold text-gray-900">
+              {bike.make_model}
+            </h3>
 
-            {user ? (
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-2 rounded-xl px-4 py-3 text-left text-red-400 hover:bg-red-500/10"
-              >
-                <LogOut size={18} />
-                Logout
-              </button>
-            ) : (
-              <Link
-                onClick={() => setMobileMenu(false)}
-                to="/login"
-                className="rounded-xl bg-cyan-400 px-4 py-3 text-center font-bold text-slate-950"
-              >
-                Login
-              </Link>
-            )}
+            <p className="mt-1 text-xs text-gray-400">
+              {bike.license_plate}
+            </p>
           </div>
+
+          <div className="flex items-center gap-1 text-xs font-bold text-yellow-600">
+            <Star
+              size={13}
+              fill="currentColor"
+            />
+
+            {bike.owner_rating}
+          </div>
+
         </div>
-      )}
-    </nav>
+
+        <div className="mt-4 flex items-center gap-2 text-sm text-gray-500">
+          <MapPin
+            size={16}
+            className="text-indigo-500"
+          />
+
+          {bike.pickup_location}
+        </div>
+
+        <div className="mt-4 flex items-center justify-between">
+
+          <div>
+            <span className="text-lg font-black text-gray-900">
+              ₹{bike.daily_rate}
+            </span>
+
+            <span className="text-xs text-gray-400">
+              /day
+            </span>
+          </div>
+
+          <span className="text-xs text-gray-500">
+            ₹{bike.hourly_rate}/hr
+          </span>
+
+        </div>
+
+        <Link
+          to="/consumer"
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gray-900 py-3 text-sm font-bold text-white transition hover:bg-indigo-600"
+        >
+          View Bike
+          <ArrowRight size={16} />
+        </Link>
+
+      </div>
+    </div>
   );
 }
+
+export default BikeCard;

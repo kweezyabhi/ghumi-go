@@ -1,119 +1,135 @@
-import {
-  Bike,
-  Menu,
-  ShieldCheck,
-  UserRound,
-  X
-} from "lucide-react";
-
 import { useState } from "react";
-import { ROLES } from "../types";
-import { useAuth } from "../context/AuthContext";
+import { Link, useLocation } from "react-router-dom";
+import { Bike, Menu, X, LogIn, UserPlus } from "lucide-react";
 
-export default function Navbar({ role, setRole }) {
-  const [open, setOpen] = useState(false);
+function Navbar() {
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const location = useLocation();
 
-  const {
-    currentUser,
-    loginAs
-  } = useAuth();
+  const isAuthPage =
+    location.pathname === "/login" ||
+    location.pathname === "/register";
 
-  const changeRole = (nextRole) => {
-    loginAs(nextRole);
-    setRole(nextRole);
-    setOpen(false);
-  };
+  if (isAuthPage) {
+    return null;
+  }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+    <nav className="absolute left-0 right-0 top-0 z-50 border-b border-white/10 bg-gray-950/80 backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-10">
 
-        <button
-          onClick={() => setRole(ROLES.RENTER)}
-          className="flex items-center gap-2"
+        {/* LOGO */}
+        <Link
+          to="/"
+          onClick={() => setMobileMenu(false)}
+          className="flex items-center gap-3"
         >
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/20">
-            <Bike size={20} />
-          </span>
-
-          <span className="text-left">
-            <span className="block text-sm font-black tracking-tight text-slate-950">
-              CampusRide
-            </span>
-
-            <span className="hidden text-[10px] font-semibold text-slate-400 sm:block">
-              Peer-to-peer mobility
-            </span>
-          </span>
-        </button>
-
-        <div className="hidden items-center gap-2 md:flex">
-          {[
-            [ROLES.RENTER, "Rent a bike"],
-            [ROLES.HOST, "List my bike"],
-            [ROLES.ADMIN, "Admin"]
-          ].map(([value, label]) => (
-            <button
-              key={value}
-              onClick={() => changeRole(value)}
-              className={`rounded-xl px-3 py-2 text-sm font-bold transition ${
-                role === value
-                  ? "bg-slate-950 text-white"
-                  : "text-slate-500 hover:bg-slate-100"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2">
-
-          <div className="hidden items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 sm:flex">
-            {currentUser?.role === ROLES.ADMIN ? (
-              <ShieldCheck size={15} />
-            ) : (
-              <UserRound size={15} />
-            )}
-
-            <span className="text-xs font-bold capitalize text-slate-700">
-              {currentUser?.role}
-            </span>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 shadow-lg shadow-indigo-600/30">
+            <Bike size={23} className="text-white" />
           </div>
 
-          <button
-            onClick={() => setOpen((value) => !value)}
-            className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 md:hidden"
+          <div>
+            <h1 className="text-xl font-black tracking-tight text-white">
+              Ghumi
+            </h1>
+
+            <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-indigo-300">
+              Campus Rides
+            </p>
+          </div>
+        </Link>
+
+        {/* DESKTOP MENU */}
+        <div className="hidden items-center gap-3 sm:flex">
+
+          <Link
+            to="/consumer"
+            className="px-3 py-2 text-sm font-semibold text-gray-300 transition hover:text-white"
           >
-            {open ? <X size={19} /> : <Menu size={19} />}
-          </button>
+            Find a Bike
+          </Link>
+
+          <Link
+            to="/host"
+            className="px-3 py-2 text-sm font-semibold text-gray-300 transition hover:text-white"
+          >
+            List Your Bike
+          </Link>
+
+          {/* LOGIN */}
+          <Link
+            to="/login"
+            className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-indigo-400 hover:bg-white/10"
+          >
+            <LogIn size={17} />
+            Login
+          </Link>
+
+          {/* REGISTER */}
+          <Link
+            to="/register"
+            className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500"
+          >
+            <UserPlus size={17} />
+            Register
+          </Link>
 
         </div>
+
+        {/* MOBILE MENU BUTTON */}
+        <button
+          onClick={() => setMobileMenu(!mobileMenu)}
+          className="rounded-xl border border-white/10 bg-white/5 p-2 text-white sm:hidden"
+        >
+          {mobileMenu ? <X size={22} /> : <Menu size={22} />}
+        </button>
       </div>
 
-      {open && (
-        <div className="border-t border-slate-100 bg-white p-3 md:hidden">
+      {/* MOBILE MENU */}
+      {mobileMenu && (
+        <div className="mx-4 mb-4 rounded-2xl border border-white/10 bg-gray-900 p-4 shadow-2xl sm:hidden">
 
-          {[
-            [ROLES.RENTER, "Rent a bike"],
-            [ROLES.HOST, "List my bike"],
-            [ROLES.ADMIN, "Admin"]
-          ].map(([value, label]) => (
-            <button
-              key={value}
-              onClick={() => changeRole(value)}
-              className={`mb-1 w-full rounded-xl px-4 py-3 text-left text-sm font-bold ${
-                role === value
-                  ? "bg-slate-950 text-white"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
+          <div className="flex flex-col gap-2">
+
+            <Link
+              to="/consumer"
+              onClick={() => setMobileMenu(false)}
+              className="rounded-xl px-4 py-3 text-sm font-semibold text-white hover:bg-white/5"
             >
-              {label}
-            </button>
-          ))}
+              Find a Bike
+            </Link>
 
+            <Link
+              to="/host"
+              onClick={() => setMobileMenu(false)}
+              className="rounded-xl px-4 py-3 text-sm font-semibold text-white hover:bg-white/5"
+            >
+              List Your Bike
+            </Link>
+
+            <Link
+              to="/login"
+              onClick={() => setMobileMenu(false)}
+              className="flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-white"
+            >
+              <LogIn size={17} />
+              Login
+            </Link>
+
+            <Link
+              to="/register"
+              onClick={() => setMobileMenu(false)}
+              className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white"
+            >
+              <UserPlus size={17} />
+              Register
+            </Link>
+
+          </div>
         </div>
       )}
-    </header>
+    </nav>
   );
 }
+
+export default Navbar;

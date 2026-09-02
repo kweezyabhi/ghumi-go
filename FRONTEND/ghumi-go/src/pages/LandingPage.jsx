@@ -1,619 +1,510 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
-  Search,
-  MapPin,
-  Clock,
-  Calendar,
-  Bike,
-  ShieldCheck,
-  Star,
   ArrowRight,
-  X,
+  Bike,
+  CalendarDays,
+  ChevronRight,
+  Clock3,
+  MapPin,
   MessageCircle,
-  Phone,
-  CheckCircle2,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  UserRound,
 } from "lucide-react";
 
-const bikes = [
-  {
-    id: 1,
-    make_model: "Honda Activa 6G",
-    license_plate: "MP04 AB 1234",
-    hourly_rate: 40,
-    daily_rate: 300,
-    pickup_location: "MANIT Hostel Block A",
-    owner_name: "Rahul Sharma",
-    owner_rating: 4.8,
-    owner_reviews: 32,
-    image:
-      "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1000&q=80",
-    available: true,
-    fuel_type: "Petrol",
-    transmission: "Automatic",
-    engine: "109.5cc",
-    description:
-      "Well maintained Activa available for students around MANIT campus.",
-  },
-  {
-    id: 2,
-    make_model: "TVS Ntorq 125",
-    license_plate: "MP04 CD 5678",
-    hourly_rate: 50,
-    daily_rate: 350,
-    pickup_location: "MANIT Hostel Block C",
-    owner_name: "Aditya Verma",
-    owner_rating: 4.9,
-    owner_reviews: 47,
-    image:
-      "https://images.unsplash.com/photo-1609630875171-b1321377ee65?auto=format&fit=crop&w=1000&q=80",
-    available: true,
-    fuel_type: "Petrol",
-    transmission: "Automatic",
-    engine: "124.8cc",
-    description:
-      "Sporty and comfortable scooter, perfect for city rides.",
-  },
-  {
-    id: 3,
-    make_model: "Royal Enfield Classic 350",
-    license_plate: "MP04 EF 9012",
-    hourly_rate: 100,
-    daily_rate: 750,
-    pickup_location: "MANIT Main Gate",
-    owner_name: "Karan Singh",
-    owner_rating: 4.7,
-    owner_reviews: 19,
-    image:
-      "https://images.unsplash.com/photo-1558981285-6f0c94958bb6?auto=format&fit=crop&w=1000&q=80",
-    available: true,
-    fuel_type: "Petrol",
-    transmission: "Manual",
-    engine: "349cc",
-    description:
-      "Classic 350 in excellent condition for weekend trips.",
-  },
-  {
-    id: 4,
-    make_model: "Honda Shine 125",
-    license_plate: "MP04 GH 3456",
-    hourly_rate: 35,
-    daily_rate: 280,
-    pickup_location: "MANIT Hostel Block B",
-    owner_name: "Rohit Patel",
-    owner_rating: 4.6,
-    owner_reviews: 24,
-    image:
-      "https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?auto=format&fit=crop&w=1000&q=80",
-    available: true,
-    fuel_type: "Petrol",
-    transmission: "Manual",
-    engine: "123.94cc",
-    description:
-      "Reliable and economical bike for daily campus commuting.",
-  },
-];
+import bikes from "../data/mockData";
+import BikeCard from "../components/BikeCard";
 
-function BookingModal({ bike, onClose, onConfirm }) {
-  const [startDate, setStartDate] = useState("");
-  const [startTime, setStartTime] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [endTime, setEndTime] = useState("");
-  const [bookingType, setBookingType] = useState("hourly");
-
-  if (!bike) {
-    return null;
-  }
-
-  const calculatePrice = () => {
-    if (!startDate || !endDate) {
-      return bookingType === "hourly"
-        ? bike.hourly_rate
-        : bike.daily_rate;
-    }
-
-    const start = new Date(
-      `${startDate}T${startTime || "00:00"}`
-    );
-
-    const end = new Date(
-      `${endDate}T${endTime || "23:59"}`
-    );
-
-    const difference = end - start;
-
-    if (difference <= 0) {
-      return bookingType === "hourly"
-        ? bike.hourly_rate
-        : bike.daily_rate;
-    }
-
-    const hours = Math.ceil(difference / (1000 * 60 * 60));
-
-    if (bookingType === "hourly") {
-      return hours * bike.hourly_rate;
-    }
-
-    const days = Math.ceil(hours / 24);
-
-    return days * bike.daily_rate;
-  };
-
-  const totalPrice = calculatePrice();
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (!startDate || !endDate) {
-      alert("Please select start and end dates.");
-      return;
-    }
-
-    onConfirm({
-      bike,
-      startDate,
-      startTime,
-      endDate,
-      endTime,
-      bookingType,
-      totalPrice,
-    });
-  };
-
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-white shadow-2xl">
-        
-        {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white px-5 py-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
-              Booking Request
-            </p>
-
-            <h2 className="text-xl font-bold text-gray-900">
-              {bike.make_model}
-            </h2>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="rounded-full bg-gray-100 p-2 text-gray-600 hover:bg-gray-200"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-5 p-5">
-          
-          {/* Bike preview */}
-          <div className="flex gap-4 rounded-2xl bg-gray-50 p-3">
-            <img
-              src={bike.image}
-              alt={bike.make_model}
-              className="h-20 w-24 rounded-xl object-cover"
-            />
-
-            <div>
-              <h3 className="font-bold text-gray-900">
-                {bike.make_model}
-              </h3>
-
-              <p className="mt-1 flex items-center gap-1 text-sm text-gray-500">
-                <MapPin size={14} />
-                {bike.pickup_location}
-              </p>
-
-              <p className="mt-1 text-sm font-semibold text-indigo-600">
-                ₹{bike.hourly_rate}/hr · ₹{bike.daily_rate}/day
-              </p>
-            </div>
-          </div>
-
-          {/* Booking type */}
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-gray-700">
-              Rental Type
-            </label>
-
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setBookingType("hourly")}
-                className={`rounded-xl border p-3 text-sm font-semibold transition ${
-                  bookingType === "hourly"
-                    ? "border-indigo-600 bg-indigo-50 text-indigo-700"
-                    : "border-gray-200 text-gray-600"
-                }`}
-              >
-                <Clock className="mx-auto mb-1" size={20} />
-                Hourly
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setBookingType("daily")}
-                className={`rounded-xl border p-3 text-sm font-semibold transition ${
-                  bookingType === "daily"
-                    ? "border-indigo-600 bg-indigo-50 text-indigo-700"
-                    : "border-gray-200 text-gray-600"
-                }`}
-              >
-                <Calendar className="mx-auto mb-1" size={20} />
-                Daily
-              </button>
-            </div>
-          </div>
-
-          {/* Start */}
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-gray-700">
-              Start
-            </label>
-
-            <div className="grid grid-cols-2 gap-3">
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-indigo-500"
-                required
-              />
-
-              <input
-                type="time"
-                value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
-                className="rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-indigo-500"
-              />
-            </div>
-          </div>
-
-          {/* End */}
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-gray-700">
-              End
-            </label>
-
-            <div className="grid grid-cols-2 gap-3">
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-indigo-500"
-                required
-              />
-
-              <input
-                type="time"
-                value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
-                className="rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-indigo-500"
-              />
-            </div>
-          </div>
-
-          {/* Price */}
-          <div className="rounded-2xl bg-indigo-50 p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">
-                Estimated total
-              </span>
-
-              <span className="text-2xl font-black text-indigo-700">
-                ₹{totalPrice}
-              </span>
-            </div>
-
-            <p className="mt-1 text-xs text-gray-500">
-              Final amount may vary based on actual rental duration.
-            </p>
-          </div>
-
-          {/* Confirm */}
-          <button
-            type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 py-4 font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700"
-          >
-            <CheckCircle2 size={20} />
-            Send Booking Request
-          </button>
-
-        </form>
-      </div>
-    </div>
-  );
-}
-
-function BikeCard({ bike, onBook }) {
-  return (
-    <div className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
-      
-      <div className="relative">
-        <img
-          src={bike.image}
-          alt={bike.make_model}
-          className="h-52 w-full object-cover"
-        />
-
-        <div className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-green-600 shadow">
-          <span className="h-2 w-2 rounded-full bg-green-500" />
-          Available
-        </div>
-
-        <div className="absolute bottom-3 right-3 rounded-xl bg-black/70 px-3 py-2 text-sm font-bold text-white backdrop-blur">
-          ₹{bike.daily_rate}/day
-        </div>
-      </div>
-
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h3 className="text-lg font-bold text-gray-900">
-              {bike.make_model}
-            </h3>
-
-            <p className="mt-1 text-xs text-gray-400">
-              {bike.license_plate}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-1 rounded-lg bg-yellow-50 px-2 py-1 text-xs font-bold text-yellow-700">
-            <Star size={13} fill="currentColor" />
-            {bike.owner_rating}
-          </div>
-        </div>
-
-        <div className="mt-4 flex items-center gap-2 text-sm text-gray-500">
-          <MapPin size={16} className="text-indigo-500" />
-          <span>{bike.pickup_location}</span>
-        </div>
-
-        <div className="mt-3 flex gap-2">
-          <span className="rounded-lg bg-gray-100 px-2.5 py-1 text-xs text-gray-600">
-            {bike.engine}
-          </span>
-
-          <span className="rounded-lg bg-gray-100 px-2.5 py-1 text-xs text-gray-600">
-            {bike.transmission}
-          </span>
-
-          <span className="rounded-lg bg-gray-100 px-2.5 py-1 text-xs text-gray-600">
-            {bike.fuel_type}
-          </span>
-        </div>
-
-        <button
-          onClick={() => onBook(bike)}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gray-900 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-600"
-        >
-          Request to Book
-          <ArrowRight size={17} />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-export default function LandingPage() {
+function LandingPage() {
   const [search, setSearch] = useState("");
-  const [selectedBike, setSelectedBike] = useState(null);
-
-  const [showChat, setShowChat] = useState(false);
 
   const filteredBikes = bikes.filter((bike) =>
-    bike.make_model
-      .toLowerCase()
-      .includes(search.toLowerCase())
+    bike.make_model.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleBooking = (bike) => {
-    setSelectedBike(bike);
-  };
-
-  const handleConfirmBooking = (booking) => {
-    console.log("Booking created:", booking);
-
-    alert(
-      `Booking request sent for ${booking.bike.make_model}!\nEstimated amount: ₹${booking.totalPrice}`
-    );
-
-    setSelectedBike(null);
-  };
-
   return (
-    <div className="min-h-screen bg-slate-50 text-gray-900">
+    <div className="min-h-screen bg-[#f5f3ee] text-[#171714]">
+      {/* =========================================================
+          HERO
+      ========================================================== */}
+      <section className="relative min-h-[760px] overflow-hidden bg-[#171714] sm:min-h-[820px]">
+        {/* Real background image */}
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage: "url('/background.png')",
+          }}
+        />
 
-      {/* HERO */}
-      <section className="relative overflow-hidden bg-gray-950">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.35),transparent_40%)]" />
+        {/* Premium cinematic grading */}
+        <div className="absolute inset-0 bg-black/45" />
 
-        <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-20 sm:px-8 lg:px-10">
-          
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/10" />
+
+        {/* Bottom fade */}
+        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#171714] to-transparent" />
+
+        {/* HERO CONTENT */}
+        <div className="relative mx-auto flex min-h-[760px] max-w-7xl flex-col justify-center px-5 pb-28 pt-28 sm:min-h-[820px] sm:px-8 lg:px-10">
           <div className="max-w-3xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-indigo-300">
-              <ShieldCheck size={15} />
-              Trusted Campus Bike Rentals
-            </div>
-
-            <h1 className="text-4xl font-black leading-tight tracking-tight text-white sm:text-6xl">
+            {/* Eyebrow */}
+            
+            {/* Main heading */}
+            <h1
+              className="max-w-3xl text-[3.3rem] font-black leading-[0.94] tracking-[-0.055em] text-white sm:text-6xl md:text-7xl lg:text-[5.8rem]"
+              style={{
+                fontFamily: "'Space Grotesk', sans-serif",
+              }}
+            >
               Your campus.
               <br />
-              <span className="text-indigo-400">
-                Your ride.
-              </span>
+
+              <span className="text-[#f3a43b]">Your ride.</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-7 text-gray-400 sm:text-lg">
-              Rent bikes directly from fellow students. Affordable,
-              verified and made specifically for campus life.
+            <p className="mt-7 max-w-xl text-[15px] leading-7 text-white/75 sm:text-lg sm:leading-8">
+              Rent bikes directly from fellow students.
+              <br className="hidden sm:block" />
+              Simple, verified and built around campus life.
             </p>
+
+            {/* =====================================================
+                SEARCH PANEL
+            ====================================================== */}
+            <div className="mt-9 max-w-4xl">
+              <div className="overflow-hidden rounded-[18px] bg-white p-2 shadow-[0_25px_70px_rgba(0,0,0,0.35)]">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  {/* Search */}
+                  <div className="flex min-h-[62px] flex-1 items-center gap-3 border-b border-[#e8e6e1] px-4 sm:border-b-0 sm:border-r">
+                    <Search
+                      size={21}
+                      strokeWidth={2}
+                      className="shrink-0 text-[#77756f]"
+                    />
+
+                    <div className="min-w-0 flex-1">
+                      <p className="mb-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#96938c]">
+                        Find your ride
+                      </p>
+
+                      <input
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search bikes, scooters..."
+                        className="w-full bg-transparent text-[15px] font-medium text-[#171714] outline-none placeholder:text-[#99968f]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Location */}
+                  <div className="hidden min-h-[62px] w-[190px] items-center gap-3 px-4 sm:flex">
+                    <MapPin
+                      size={20}
+                      strokeWidth={2}
+                      className="shrink-0 text-[#77756f]"
+                    />
+
+                    <div>
+                      <p className="mb-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#96938c]">
+                        Location
+                      </p>
+
+                      <p className="text-sm font-semibold text-[#24231f]">
+                        MANIT Campus
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    to="/consumer"
+                    className="flex min-h-[58px] items-center justify-center gap-2 rounded-[12px] bg-[#f29f32] px-7 text-sm font-extrabold text-[#171714] transition duration-200 hover:bg-[#ffad42] active:scale-[0.98]"
+                  >
+                    Search
+                    <ArrowRight size={17} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* CTA buttons */}
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <Link
+                to="/consumer"
+                className="group flex items-center gap-2 rounded-[10px] bg-white px-5 py-3.5 text-sm font-extrabold text-[#171714] transition duration-200 hover:bg-[#f4f2ed]"
+              >
+                Explore bikes
+                <ArrowRight
+                  size={17}
+                  className="transition-transform duration-200 group-hover:translate-x-1"
+                />
+              </Link>
+
+              <Link
+                to="/host"
+                className="flex items-center gap-2 rounded-[10px] border border-white/30 bg-black/15 px-5 py-3.5 text-sm font-bold text-white backdrop-blur-[2px] transition duration-200 hover:border-white/50 hover:bg-black/30"
+              >
+                List your bike
+              </Link>
+            </div>
           </div>
 
-          {/* SEARCH */}
-          <div className="mt-8 max-w-3xl rounded-2xl bg-white p-2 shadow-2xl">
-            <div className="flex items-center gap-3 px-3">
-              <Search
-                size={21}
-                className="shrink-0 text-gray-400"
-              />
+          {/* Hero bottom information */}
+          <div className="absolute bottom-9 left-5 right-5 flex flex-col justify-between gap-5 border-t border-white/15 pt-5 sm:left-8 sm:right-8 sm:flex-row lg:left-10 lg:right-10">
+            <div className="flex items-center gap-6 text-xs font-medium text-white/65">
+              <span className="flex items-center gap-2">
+                <ShieldCheck size={15} className="text-[#f3a43b]" />
+                Verified students
+              </span>
 
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search bikes, scooters..."
-                className="w-full bg-transparent py-3 text-sm outline-none"
-              />
+              <span className="hidden h-4 w-px bg-white/20 sm:block" />
 
-              <button className="hidden rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white sm:block">
-                Search
-              </button>
+              <span className="flex items-center gap-2">
+                <MapPin size={15} className="text-[#f3a43b]" />
+                Around campus
+              </span>
+            </div>
+
+            <div className="text-xs font-medium text-white/50">
+              Ride local. Ride smarter.
             </div>
           </div>
         </div>
       </section>
 
-      {/* TRUST BAR */}
-      <section className="border-b bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-gray-100 sm:grid-cols-4">
-          
-          <div className="p-5 text-center">
-            <ShieldCheck className="mx-auto mb-2 text-indigo-600" size={22} />
-            <p className="text-xs font-bold text-gray-800">
-              Verified Users
-            </p>
-          </div>
+      {/* =========================================================
+          TRUST STRIP
+      ========================================================== */}
+      <section className="border-b border-[#dedbd3] bg-[#f5f3ee]">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 lg:grid-cols-4">
+          <TrustItem
+            icon={<ShieldCheck size={20} />}
+            title="Verified users"
+            text="Students you can trust"
+          />
 
-          <div className="p-5 text-center">
-            <Bike className="mx-auto mb-2 text-indigo-600" size={22} />
-            <p className="text-xs font-bold text-gray-800">
-              Quality Bikes
-            </p>
-          </div>
+          <TrustItem
+            icon={<Bike size={20} />}
+            title="Quality rides"
+            text="Bikes checked before listing"
+          />
 
-          <div className="p-5 text-center">
-            <Clock className="mx-auto mb-2 text-indigo-600" size={22} />
-            <p className="text-xs font-bold text-gray-800">
-              Flexible Rentals
-            </p>
-          </div>
+          <TrustItem
+            icon={<Clock3 size={20} />}
+            title="Flexible rentals"
+            text="Rent when you need it"
+          />
 
-          <div className="p-5 text-center">
-            <MessageCircle
-              className="mx-auto mb-2 text-indigo-600"
-              size={22}
-            />
-
-            <p className="text-xs font-bold text-gray-800">
-              Direct Chat
-            </p>
-          </div>
-
+          <TrustItem
+            icon={<MessageCircle size={20} />}
+            title="Direct chat"
+            text="Talk to the bike owner"
+          />
         </div>
       </section>
 
-      {/* BIKES */}
-      <main className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
-        
-        <div className="mb-7 flex items-end justify-between">
+      {/* =========================================================
+          FEATURED BIKES
+      ========================================================== */}
+      <section
+        id="bikes"
+        className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-24"
+      >
+        <div className="flex flex-col justify-between gap-7 md:flex-row md:items-end">
           <div>
-            <p className="text-sm font-bold text-indigo-600">
-              AVAILABLE NOW
-            </p>
+            <div className="mb-4 flex items-center gap-3">
+              <span className="h-px w-7 bg-[#f29f32]" />
 
-            <h2 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">
-              Find your ride
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#9a6a2d]">
+                Available around campus
+              </p>
+            </div>
+
+            <h2 className="text-4xl font-black tracking-[-0.04em] text-[#171714] sm:text-5xl">
+              Find your ride.
             </h2>
 
-            <p className="mt-2 text-sm text-gray-500">
-              {filteredBikes.length} bikes available around campus
+            <p className="mt-3 max-w-lg text-sm leading-6 text-[#77746d] sm:text-base">
+              Bikes listed by students, for students. Pick a ride that fits
+              your day and get moving.
             </p>
           </div>
+
+          <Link
+            to="/consumer"
+            className="group flex w-fit items-center gap-2 text-sm font-extrabold text-[#171714]"
+          >
+            View all bikes
+            <ChevronRight
+              size={18}
+              className="transition-transform group-hover:translate-x-1"
+            />
+          </Link>
         </div>
 
-        {filteredBikes.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-gray-300 bg-white p-12 text-center">
-            <Bike
-              className="mx-auto mb-4 text-gray-300"
-              size={48}
-            />
+        {/* Bike grid */}
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {filteredBikes.slice(0, 4).map((bike) => (
+            <BikeCard key={bike.id} bike={bike} />
+          ))}
+        </div>
 
-            <h3 className="font-bold text-gray-800">
+        {/* No result */}
+        {filteredBikes.length === 0 && (
+          <div className="mt-10 border border-dashed border-[#cbc7bd] bg-white px-6 py-16 text-center">
+            <Search className="mx-auto mb-4 text-[#9a968d]" size={30} />
+
+            <h3 className="text-lg font-extrabold text-[#25241f]">
               No bikes found
             </h3>
 
-            <p className="mt-1 text-sm text-gray-500">
-              Try searching for another model.
+            <p className="mt-2 text-sm text-[#77746d]">
+              Try searching for another bike or scooter.
             </p>
           </div>
-        ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredBikes.map((bike) => (
-              <BikeCard
-                key={bike.id}
-                bike={bike}
-                onBook={handleBooking}
-              />
-            ))}
-          </div>
         )}
-      </main>
+      </section>
 
-      {/* CHAT BUTTON */}
-      <button
-        onClick={() => setShowChat(true)}
-        className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-white shadow-xl transition hover:scale-105 hover:bg-indigo-700"
-      >
-        <MessageCircle size={24} />
-      </button>
+      {/* =========================================================
+          HOW IT WORKS
+      ========================================================== */}
+      <section className="border-y border-[#dedbd3] bg-[#ebe8e0]">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-24">
+          <div className="max-w-2xl">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="h-px w-7 bg-[#f29f32]" />
 
-      {/* CHAT MODAL */}
-      {showChat && (
-        <div className="fixed bottom-5 right-5 z-50 w-[calc(100%-40px)] max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/10">
-          
-          <div className="flex items-center justify-between bg-gray-950 px-5 py-4 text-white">
-            <div>
-              <p className="font-bold">
-                Campus Support
-              </p>
-
-              <p className="text-xs text-gray-400">
-                Usually replies instantly
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#9a6a2d]">
+                How it works
               </p>
             </div>
 
-            <button
-              onClick={() => setShowChat(false)}
-              className="rounded-full p-2 hover:bg-white/10"
-            >
-              <X size={18} />
-            </button>
+            <h2 className="text-4xl font-black tracking-[-0.04em] text-[#171714] sm:text-5xl">
+              From search to ride.
+              <br />
+              <span className="text-[#77746d]">It’s that simple.</span>
+            </h2>
           </div>
 
-          <div className="h-56 bg-gray-50 p-5">
-            <div className="max-w-[85%] rounded-2xl rounded-tl-none bg-white p-3 text-sm text-gray-600 shadow-sm">
-              Hi! 👋 How can we help you today?
-            </div>
-          </div>
-
-          <div className="flex gap-2 border-t p-3">
-            <input
-              placeholder="Type a message..."
-              className="min-w-0 flex-1 rounded-xl bg-gray-100 px-4 py-3 text-sm outline-none"
+          <div className="mt-14 grid gap-px overflow-hidden border border-[#d4d0c7] bg-[#d4d0c7] md:grid-cols-3">
+            <StepCard
+              number="01"
+              icon={<Search size={22} />}
+              title="Find a bike"
+              text="Browse bikes available around your campus and choose the one that works for you."
             />
 
-            <button className="rounded-xl bg-indigo-600 px-4 text-white">
-              <ArrowRight size={18} />
-            </button>
+            <StepCard
+              number="02"
+              icon={<CalendarDays size={22} />}
+              title="Request a booking"
+              text="Choose your rental dates and send a booking request directly to the owner."
+            />
+
+            <StepCard
+              number="03"
+              icon={<Bike size={22} />}
+              title="Pick up & ride"
+              text="Once approved, connect with the owner, collect your bike and start riding."
+            />
           </div>
         </div>
-      )}
+      </section>
 
-      {/* BOOKING MODAL */}
-      <BookingModal
-        bike={selectedBike}
-        onClose={() => setSelectedBike(null)}
-        onConfirm={handleConfirmBooking}
-      />
+      {/* =========================================================
+          WHY GHUMI
+      ========================================================== */}
+      <section className="bg-[#171714]">
+        <div className="mx-auto grid max-w-7xl lg:grid-cols-[0.9fr_1.1fr]">
+          {/* Left */}
+          <div className="relative overflow-hidden px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+            <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-[#f29f32]/10 blur-3xl" />
+
+            <div className="relative">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="h-px w-7 bg-[#f3a43b]" />
+
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#f3a43b]">
+                  Why Ghumi
+                </p>
+              </div>
+
+              <h2 className="max-w-lg text-4xl font-black leading-[1.02] tracking-[-0.04em] text-white sm:text-5xl">
+                Your campus is easier
+                <span className="text-[#f3a43b]"> on two wheels.</span>
+              </h2>
+
+              <p className="mt-6 max-w-md text-sm leading-7 text-white/55 sm:text-base">
+                No rental shops. No complicated process. Just students helping
+                students get around campus affordably.
+              </p>
+
+              <Link
+                to="/consumer"
+                className="mt-8 inline-flex items-center gap-2 border-b border-[#f3a43b] pb-2 text-sm font-extrabold text-white transition hover:text-[#f3a43b]"
+              >
+                Start exploring
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          </div>
+
+          {/* Right */}
+          <div className="grid border-t border-white/10 sm:grid-cols-2 lg:border-l lg:border-t-0">
+            <FeatureItem
+              icon={<UserRound size={21} />}
+              title="Made for students"
+              text="Built around the way campus communities actually move."
+            />
+
+            <FeatureItem
+              icon={<ShieldCheck size={21} />}
+              title="Trust first"
+              text="User verification and bike approval keep the marketplace safer."
+            />
+
+            <FeatureItem
+              icon={<Sparkles size={21} />}
+              title="Better value"
+              text="Peer-to-peer rentals can be more affordable than traditional rentals."
+            />
+
+            <FeatureItem
+              icon={<MessageCircle size={21} />}
+              title="Talk directly"
+              text="Chat with the owner instead of dealing with a rental counter."
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          HOST CTA
+      ========================================================== */}
+      <section className="bg-[#f5f3ee]">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-24">
+          <div className="relative overflow-hidden bg-[#d9d5cb] px-6 py-12 sm:px-10 sm:py-14 lg:px-16">
+            {/* Decorative blocks */}
+            <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full border-[35px] border-[#f29f32]/20" />
+
+            <div className="relative flex flex-col justify-between gap-10 lg:flex-row lg:items-center">
+              <div className="max-w-2xl">
+                <div className="mb-4 flex items-center gap-3">
+                  <span className="h-px w-7 bg-[#f29f32]" />
+
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#8c612a]">
+                    For bike owners
+                  </p>
+                </div>
+
+                <h2 className="text-4xl font-black leading-tight tracking-[-0.04em] text-[#171714] sm:text-5xl">
+                  Your bike is sitting idle.
+                  <br />
+                  <span className="text-[#77746d]">Let it earn.</span>
+                </h2>
+
+                <p className="mt-4 max-w-xl text-sm leading-6 text-[#66635c] sm:text-base">
+                  List your bike on Ghumi and connect with verified students
+                  looking for an easy way to get around campus.
+                </p>
+              </div>
+
+              <Link
+                to="/host"
+                className="group flex w-fit shrink-0 items-center gap-3 rounded-[10px] bg-[#171714] px-6 py-4 text-sm font-extrabold text-white transition duration-200 hover:bg-[#292823]"
+              >
+                List your bike
+                <ArrowRight
+                  size={18}
+                  className="transition-transform group-hover:translate-x-1"
+                />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          FINAL CTA
+      ========================================================== */}
+      <section className="border-t border-[#dedbd3] bg-white">
+        <div className="mx-auto max-w-7xl px-5 py-16 text-center sm:px-8 lg:px-10 lg:py-20">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#9a6a2d]">
+            Ready to ride?
+          </p>
+
+          <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] text-[#171714] sm:text-4xl">
+            Find a bike. Get moving.
+          </h2>
+
+          <Link
+            to="/consumer"
+            className="mt-7 inline-flex items-center gap-2 rounded-[10px] bg-[#171714] px-6 py-4 text-sm font-extrabold text-white transition hover:bg-[#2b2a25]"
+          >
+            Explore bikes
+            <ArrowRight size={17} />
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }
+
+/* =============================================================
+   SMALL COMPONENTS
+============================================================= */
+
+function TrustItem({ icon, title, text }) {
+  return (
+    <div className="flex items-center gap-4 border-b border-[#dedbd3] px-5 py-6 last:border-b-0 sm:px-7 lg:border-b-0 lg:border-r lg:last:border-r-0">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-white text-[#a36c28]">
+        {icon}
+      </div>
+
+      <div>
+        <p className="text-sm font-extrabold text-[#24231f]">{title}</p>
+
+        <p className="mt-0.5 text-[11px] text-[#88857d]">{text}</p>
+      </div>
+    </div>
+  );
+}
+
+function StepCard({ number, icon, title, text }) {
+  return (
+    <div className="bg-[#f5f3ee] p-7 sm:p-9">
+      <div className="flex items-start justify-between">
+        <div className="flex h-11 w-11 items-center justify-center bg-[#171714] text-[#f3a43b]">
+          {icon}
+        </div>
+
+        <span className="text-xs font-black tracking-[0.15em] text-[#aaa69d]">
+          {number}
+        </span>
+      </div>
+
+      <h3 className="mt-10 text-xl font-black tracking-[-0.02em] text-[#171714]">
+        {title}
+      </h3>
+
+      <p className="mt-3 text-sm leading-6 text-[#77746d]">{text}</p>
+    </div>
+  );
+}
+
+function FeatureItem({ icon, title, text }) {
+  return (
+    <div className="border-b border-white/10 p-8 last:border-b-0 sm:p-10 lg:border-b lg:border-white/10">
+      <div className="flex h-10 w-10 items-center justify-center bg-[#f3a43b] text-[#171714]">
+        {icon}
+      </div>
+
+      <h3 className="mt-7 text-lg font-extrabold text-white">{title}</h3>
+
+      <p className="mt-3 max-w-xs text-sm leading-6 text-white/50">{text}</p>
+    </div>
+  );
+}
+
+export default LandingPage;

@@ -1,93 +1,161 @@
-import React, { useState } from "react";
 import {
+  ArrowLeft,
   Bike,
-  User,
-  Mail,
-  Phone,
-  Lock,
-  ArrowRight,
   Eye,
   EyeOff,
+  LockKeyhole,
+  Mail,
+  Phone,
+  UserPlus,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
 
-export default function Register() {
-  const navigate = useNavigate();
+import { useState } from "react";
+
+import { useAuth } from "../context/AuthContext";
+import { ROLES } from "../types";
+
+export default function Register({
+  onNavigate,
+  onRegisterSuccess,
+}) {
+  const { addUser } = useAuth();
+
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [role, setRole] = useState(ROLES.RENTER);
 
   const [showPassword, setShowPassword] = useState(false);
 
-  const [formData, setFormData] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    password: "",
-  });
+  const [accepted, setAccepted] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    setError("");
 
     if (
-      !formData.name ||
-      !formData.phone ||
-      !formData.email ||
-      !formData.password
+      !fullName.trim() ||
+      !email.trim() ||
+      !phone.trim() ||
+      !password.trim()
     ) {
-      alert("Please fill all the fields.");
+      setError("Please fill all required fields.");
       return;
     }
 
-    console.log("Registration Data:", formData);
+    if (phone.replace(/\D/g, "").length !== 10) {
+      setError("Please enter a valid 10 digit phone number.");
+      return;
+    }
 
-    alert("Account created successfully!");
+    if (password.length < 6) {
+      setError("Password must contain at least 6 characters.");
+      return;
+    }
 
-    navigate("/login");
+    if (!accepted) {
+      setError(
+        "Please accept the Terms & Conditions."
+      );
+      return;
+    }
+
+    const newUser = {
+      id: `u-${Date.now()}`,
+      fullName: fullName.trim(),
+      email: email.trim(),
+      phone: `+91 ${phone.trim()}`,
+      role,
+      aadhaarUrl: "",
+      drivingLicenseUrl: "",
+      isVerified: false,
+    };
+
+    addUser(newUser);
+
+    onRegisterSuccess(role);
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 px-5 py-10">
+    <main className="min-h-screen bg-slate-950 px-4 py-8">
 
-      <div className="mx-auto flex min-h-[90vh] max-w-md items-center justify-center">
+      <div className="mx-auto flex min-h-screen max-w-6xl items-center justify-center">
 
-        <div className="w-full">
+        <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-slate-900 shadow-2xl lg:grid-cols-2">
 
-          {/* Logo */}
-          <Link
-            to="/"
-            className="mb-8 flex items-center justify-center gap-3"
+          {/* IMAGE */}
+          <div
+            className="relative hidden min-h-[720px] bg-cover bg-center lg:block"
+            style={{
+              backgroundImage:
+                "linear-gradient(90deg, rgba(2,6,23,0.72), rgba(2,6,23,0.45)), url('/background.png')",
+            }}
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600">
-              <Bike size={26} className="text-white" />
-            </div>
 
-            <div>
-              <h1 className="text-2xl font-black text-white">
-                Ghumi
-              </h1>
+            <div className="absolute inset-0 flex flex-col justify-end p-10">
 
-              <p className="text-xs uppercase tracking-widest text-indigo-400">
-                Campus Rides
-              </p>
-            </div>
-          </Link>
+              <div className="grid h-12 w-12 place-items-center rounded-xl bg-violet-600 text-white">
+                <Bike size={23} />
+              </div>
 
-          {/* Card */}
-          <div className="rounded-3xl border border-white/10 bg-white p-6 shadow-2xl sm:p-8">
-
-            <div className="mb-7">
-              <h2 className="text-2xl font-black text-gray-900">
-                Create account
+              <h2 className="mt-5 text-4xl font-black text-white">
+                Join Ghumi.
+                <span className="block text-violet-400">
+                  Ride together.
+                </span>
               </h2>
 
-              <p className="mt-2 text-sm text-gray-500">
-                Join your campus bike rental community.
+              <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">
+                A trusted peer-to-peer mobility network
+                designed for students.
               </p>
+
+            </div>
+          </div>
+
+          {/* FORM */}
+          <div className="p-7 sm:p-10">
+
+            <button
+              type="button"
+              onClick={() => onNavigate("home")}
+              className="mb-7 inline-flex items-center gap-2 text-sm font-bold text-slate-400 hover:text-white"
+            >
+              <ArrowLeft size={17} />
+              Back to home
+            </button>
+
+            <div className="mb-7">
+
+              <div className="mb-5 flex items-center gap-3">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-violet-600 text-white">
+                  <Bike size={21} />
+                </span>
+
+                <div>
+                  <p className="font-black text-white">
+                    Ghumi
+                  </p>
+
+                  <p className="text-[8px] font-bold uppercase tracking-[0.2em] text-violet-400">
+                    Campus Rides
+                  </p>
+                </div>
+              </div>
+
+              <h1 className="text-3xl font-black text-white">
+                Create Account
+              </h1>
+
+              <p className="mt-2 text-sm text-slate-400">
+                Join the Ghumi campus community.
+              </p>
+
             </div>
 
             <form
@@ -95,102 +163,112 @@ export default function Register() {
               className="space-y-4"
             >
 
-              {/* Name */}
+              {/* NAME */}
+              <Input
+                icon={<UserPlus size={18} />}
+                label="Full Name"
+                value={fullName}
+                onChange={setFullName}
+                placeholder="Enter your full name"
+              />
+
+              {/* EMAIL */}
+              <Input
+                icon={<Mail size={18} />}
+                label="College Email"
+                type="email"
+                value={email}
+                onChange={setEmail}
+                placeholder="yourname@college.edu"
+              />
+
+              {/* PHONE */}
+              <Input
+                icon={<Phone size={18} />}
+                label="Phone Number"
+                value={phone}
+                onChange={(value) =>
+                  setPhone(
+                    value.replace(/\D/g, "").slice(0, 10)
+                  )
+                }
+                placeholder="10 digit mobile number"
+              />
+
+              {/* ROLE */}
               <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
-                  Full Name
+
+                <label className="mb-2 block text-sm font-bold text-slate-200">
+                  I want to
                 </label>
 
-                <div className="relative">
-                  <User
-                    size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                  />
+                <div className="grid grid-cols-2 gap-2">
 
-                  <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="Enter your full name"
-                    className="w-full rounded-xl border border-gray-200 py-3.5 pl-11 pr-4 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRole(ROLES.RENTER)
+                    }
+                    className={`rounded-xl border px-3 py-3 text-sm font-bold transition ${
+                      role === ROLES.RENTER
+                        ? "border-violet-500 bg-violet-600 text-white"
+                        : "border-white/10 bg-slate-950 text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    Rent a Bike
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRole(ROLES.HOST)
+                    }
+                    className={`rounded-xl border px-3 py-3 text-sm font-bold transition ${
+                      role === ROLES.HOST
+                        ? "border-violet-500 bg-violet-600 text-white"
+                        : "border-white/10 bg-slate-950 text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    List My Bike
+                  </button>
+
                 </div>
               </div>
 
-              {/* Phone */}
+              {/* PASSWORD */}
               <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
-                  Phone Number
-                </label>
 
-                <div className="relative">
-                  <Phone
-                    size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                  />
-
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    placeholder="Enter phone number"
-                    className="w-full rounded-xl border border-gray-200 py-3.5 pl-11 pr-4 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                  />
-                </div>
-              </div>
-
-              {/* Email */}
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
-                  College Email
-                </label>
-
-                <div className="relative">
-                  <Mail
-                    size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                  />
-
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="yourname@college.edu"
-                    className="w-full rounded-xl border border-gray-200 py-3.5 pl-11 pr-4 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                  />
-                </div>
-              </div>
-
-              {/* Password */}
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                <label className="mb-2 block text-sm font-bold text-slate-200">
                   Password
                 </label>
 
                 <div className="relative">
-                  <Lock
+
+                  <LockKeyhole
                     size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
                   />
 
                   <input
-                    type={showPassword ? "text" : "password"}
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    placeholder="Create a password"
-                    className="w-full rounded-xl border border-gray-200 py-3.5 pl-11 pr-12 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    type={
+                      showPassword
+                        ? "text"
+                        : "password"
+                    }
+                    value={password}
+                    onChange={(event) =>
+                      setPassword(event.target.value)
+                    }
+                    placeholder="Create password"
+                    className="w-full rounded-xl border border-white/10 bg-slate-950 px-11 py-3.5 pr-12 text-sm text-white outline-none placeholder:text-slate-600 focus:border-violet-500"
                   />
 
                   <button
                     type="button"
                     onClick={() =>
-                      setShowPassword(!showPassword)
+                      setShowPassword((value) => !value)
                     }
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white"
                   >
                     {showPassword ? (
                       <EyeOff size={18} />
@@ -198,50 +276,95 @@ export default function Register() {
                       <Eye size={18} />
                     )}
                   </button>
+
                 </div>
               </div>
 
-              {/* Terms */}
-              <div className="rounded-xl bg-gray-50 p-3">
-                <p className="text-xs leading-5 text-gray-500">
-                  By creating an account, you agree to Ghumi's
-                  Terms & Conditions and campus rental policies.
-                </p>
-              </div>
+              {/* TERMS */}
+              <label className="flex cursor-pointer gap-3 rounded-xl border border-white/10 bg-slate-950 p-4">
 
-              {/* Submit */}
+                <input
+                  type="checkbox"
+                  checked={accepted}
+                  onChange={(event) =>
+                    setAccepted(event.target.checked)
+                  }
+                  className="mt-1 h-4 w-4 accent-violet-600"
+                />
+
+                <span className="text-xs leading-5 text-slate-400">
+                  I agree to the{" "}
+                  <span className="font-bold text-white">
+                    Terms & Conditions
+                  </span>{" "}
+                  and understand the platform rules.
+                </span>
+
+              </label>
+
+              {error && (
+                <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-xs font-semibold text-red-300">
+                  {error}
+                </div>
+              )}
+
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700"
+                className="w-full rounded-xl bg-violet-600 py-3.5 text-sm font-black text-white shadow-lg shadow-violet-600/20 transition hover:bg-violet-500"
               >
-                Create Account
-                <ArrowRight size={18} />
+                Register
               </button>
 
             </form>
 
-            {/* Login */}
-            <p className="mt-6 text-center text-sm text-gray-500">
+            <p className="mt-6 text-center text-sm text-slate-400">
               Already have an account?{" "}
-              <Link
-                to="/login"
-                className="font-bold text-indigo-600 hover:text-indigo-700"
+              <button
+                type="button"
+                onClick={() => onNavigate("login")}
+                className="font-black text-violet-400 hover:text-violet-300"
               >
                 Login
-              </Link>
+              </button>
             </p>
 
           </div>
-
-          {/* Back */}
-          <Link
-            to="/"
-            className="mt-6 block text-center text-sm text-gray-500 hover:text-white"
-          >
-            ← Back to home
-          </Link>
-
         </div>
+      </div>
+    </main>
+  );
+}
+
+function Input({
+  icon,
+  label,
+  type = "text",
+  value,
+  onChange,
+  placeholder,
+}) {
+  return (
+    <div>
+
+      <label className="mb-2 block text-sm font-bold text-slate-200">
+        {label}
+      </label>
+
+      <div className="relative">
+
+        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">
+          {icon}
+        </span>
+
+        <input
+          type={type}
+          value={value}
+          onChange={(event) =>
+            onChange(event.target.value)
+          }
+          placeholder={placeholder}
+          className="w-full rounded-xl border border-white/10 bg-slate-950 px-11 py-3.5 text-sm text-white outline-none placeholder:text-slate-600 focus:border-violet-500"
+        />
 
       </div>
     </div>
