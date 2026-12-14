@@ -25,29 +25,33 @@ function LandingPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#f5f3ee] text-[#171714]">
+    <div className="h-screen overflow-hidden bg-[#f5f3ee] text-[#171714]">
       {/* =========================================================
           HERO
       ========================================================== */}
       <section className="relative min-h-[760px] overflow-hidden bg-[#171714] sm:min-h-[820px]">
-        {/* Real background image */}
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: "url('/background.png')",
-          }}
-        />
+        
+        {/* 🔥 Full-screen video background 🔥 */}
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 z-0 h-full w-full object-cover"
+        >
+          <source src="/front.mp4" type="video/mp4" />
+        </video>
 
         {/* Premium cinematic grading */}
-        <div className="absolute inset-0 bg-black/45" />
+        <div className="absolute inset-0 z-0 bg-black/45" />
 
-        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/10" />
+        <div className="absolute inset-0 z-0 bg-gradient-to-r from-black/80 via-black/45 to-black/10" />
 
         {/* Bottom fade */}
-        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#171714] to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 z-0 h-48 bg-gradient-to-t from-[#171714] to-transparent" />
 
         {/* HERO CONTENT */}
-        <div className="relative mx-auto flex min-h-[760px] max-w-7xl flex-col justify-center px-5 pb-28 pt-28 sm:min-h-[820px] sm:px-8 lg:px-10">
+        <div className="relative z-10 mx-auto flex min-h-[760px] max-w-7xl flex-col justify-center px-5 pb-28 pt-28 sm:min-h-[820px] sm:px-8 lg:px-10">
           <div className="max-w-3xl">
             {/* Eyebrow */}
             
@@ -58,10 +62,10 @@ function LandingPage() {
                 fontFamily: "'Space Grotesk', sans-serif",
               }}
             >
-              Your campus.
+              Ghumi through,
               <br />
 
-              <span className="text-[#f3a43b]">Your ride.</span>
+              <span className="text-[#f3a43b]">Ghumi-GO,</span>
             </h1>
 
             <p className="mt-7 max-w-xl text-[15px] leading-7 text-white/75 sm:text-lg sm:leading-8">
@@ -73,60 +77,7 @@ function LandingPage() {
             {/* =====================================================
                 SEARCH PANEL
             ====================================================== */}
-            <div className="mt-9 max-w-4xl">
-              <div className="overflow-hidden rounded-[18px] bg-white p-2 shadow-[0_25px_70px_rgba(0,0,0,0.35)]">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  {/* Search */}
-                  <div className="flex min-h-[62px] flex-1 items-center gap-3 border-b border-[#e8e6e1] px-4 sm:border-b-0 sm:border-r">
-                    <Search
-                      size={21}
-                      strokeWidth={2}
-                      className="shrink-0 text-[#77756f]"
-                    />
-
-                    <div className="min-w-0 flex-1">
-                      <p className="mb-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#96938c]">
-                        Find your ride
-                      </p>
-
-                      <input
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search bikes, scooters..."
-                        className="w-full bg-transparent text-[15px] font-medium text-[#171714] outline-none placeholder:text-[#99968f]"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Location */}
-                  <div className="hidden min-h-[62px] w-[190px] items-center gap-3 px-4 sm:flex">
-                    <MapPin
-                      size={20}
-                      strokeWidth={2}
-                      className="shrink-0 text-[#77756f]"
-                    />
-
-                    <div>
-                      <p className="mb-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#96938c]">
-                        Location
-                      </p>
-
-                      <p className="text-sm font-semibold text-[#24231f]">
-                        MANIT Campus
-                      </p>
-                    </div>
-                  </div>
-
-                  <Link
-                    to="/consumer"
-                    className="flex min-h-[58px] items-center justify-center gap-2 rounded-[12px] bg-[#f29f32] px-7 text-sm font-extrabold text-[#171714] transition duration-200 hover:bg-[#ffad42] active:scale-[0.98]"
-                  >
-                    Search
-                    <ArrowRight size={17} />
-                  </Link>
-                </div>
-              </div>
-            </div>
+           
 
             {/* CTA buttons */}
             <div className="mt-5 flex flex-wrap items-center gap-3">
